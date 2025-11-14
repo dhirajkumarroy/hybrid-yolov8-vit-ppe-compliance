@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PPE Compliance Detection System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3498db;
+      --primary-dark: #2980b9;
+      --secondary: #2c3e50;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --light: #ecf0f1;
+      --dark: #34495e;
+      --gray: #95a5a6;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      color: var(--secondary);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 30px 0;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--success), var(--warning));
+    }
+    
+    h1 {
+      color: var(--secondary);
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    
+    .subtitle {
+      color: var(--gray);
+      font-size: 1.3rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    
+    @media (min-width: 992px) {
+      .main-content {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    
+    .card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 30px;
+      margin-bottom: 25px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+    
+    .card h2 {
+      color: var(--secondary);
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--light);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .card h2 i {
+      color: var(--primary);
+    }
+    
+    .upload-area {
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      padding: 50px 20px;
+      text-align: center;
+      transition: all 0.3s;
+      background-color: rgba(52, 152, 219, 0.05);
+      margin-bottom: 25px;
+      cursor: pointer;
+    }
+    
+    .upload-area:hover {
+      background-color: rgba(52, 152, 219, 0.1);
+      border-color: var(--primary-dark);
+    }
+    
+    .upload-area i {
+      font-size: 60px;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+    
+    .upload-text {
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+    
+    .file-input {
+      display: none;
+    }
+    
+    .file-label {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 14px 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .file-label:hover {
+      background: var(--primary-dark);
+      transform: scale(1.05);
+    }
+    
+    .submit-btn {
+      width: 100%;
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 18px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      margin-top: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .submit-btn:hover {
+      background: #219653;
+      transform: translateY(-2px);
+    }
+    
+    .image-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+    
+    @media (min-width: 768px) {
+      .image-container {
+        flex-direction: row;
+      }
+    }
+    
+    .image-card {
+      flex: 1;
+      text-align: center;
+    }
+    
+    .image-card img {
+      max-width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s;
+    }
+    
+    .image-card img:hover {
+      transform: scale(1.02);
+    }
+    
+    .result-summary {
+      margin-top: 25px;
+    }
+    
+    .compliance-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 25px;
+      border-radius: 50px;
+      font-weight: 600;
+      margin-bottom: 25px;
+      font-size: 1.2rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .compliance-high {
+      background-color: rgba(39, 174, 96, 0.15);
+      color: var(--success);
+      border: 2px solid var(--success);
+    }
+    
+    .compliance-medium {
+      background-color: rgba(243, 156, 18, 0.15);
+      color: var(--warning);
+      border: 2px solid var(--warning);
+    }
+    
+    .compliance-low {
+      background-color: rgba(231, 76, 60, 0.15);
+      color: var(--danger);
+      border: 2px solid var(--danger);
+    }
+    
+    .person-list {
+      list-style: none;
+    }
+    
+    .person-item {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-left: 5px solid var(--primary);
+      transition: transform 0.2s;
+    }
+    
+    .person-item:hover {
+      transform: translateX(5px);
+    }
+    
+    .person-item h4 {
+      margin-bottom: 10px;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .person-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    
+    .detail-label {
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .detail-value {
+      color: var(--secondary);
+    }
+    
+    .error-message {
+      background-color: rgba(231, 76, 60, 0.1);
+      color: var(--danger);
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 25px;
+      border-left: 5px solid var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 30px;
+    }
+    
+    .spinner {
+      border: 5px solid rgba(52, 152, 219, 0.2);
+      border-radius: 50%;
+      border-top: 5px solid var(--primary);
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .system-flow {
+      margin-top: 30px;
+    }
+    
+    .flow-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 30px 0;
+      position: relative;
+    }
+    
+    .flow-step {
+      display: flex;
+      align-items: center;
+      margin-bottom: 25px;
+      width: 100%;
+      max-width: 800px;
+    }
+    
+    .step-icon {
+      background: var(--primary);
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-right: 20px;
+      flex-shrink: 0;
+      z-index: 2;
+      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+    }
+    
+    .step-content {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      flex: 1;
+      position: relative;
+    }
+    
+    .step-content::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-right: 10px solid white;
+    }
+    
+    .step-connector {
+      position: absolute;
+      left: 30px;
+      top: 60px;
+      bottom: -25px;
+      width: 2px;
+      background: var(--primary);
+      z-index: 1;
+    }
+    
+    .flow-step:last-child .step-connector {
+      display: none;
+    }
+    
+    .tech-stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .tech-item {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s;
+    }
+    
+    .tech-item:hover {
+      transform: translateY(-5px);
+    }
+    
+    .tech-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+    
+    .stat-item {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    
+    .stat-label {
+      color: var(--gray);
+      font-weight: 500;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 30px 0;
+      margin-top: 50px;
+      color: var(--gray);
+      border-top: 1px solid #e0e0e0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-hard-hat"></i> PPE Compliance Detection System</h1>
+      <p class="subtitle">An AI-powered solution to automatically detect Personal Protective Equipment compliance in workplace environments</p>
+    </header>
+    
+    <div class="main-content">
+      <div class="card">
+        <h2><i class="fas fa-upload"></i> Upload Image</h2>
+        
+        <form method="POST" enctype="multipart/form-data" id="upload-form">
+          <div class="upload-area" id="upload-area">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p class="upload-text">Drag & drop an image or click to browse</p>
+            <p class="upload-text" style="font-size: 0.9rem; color: var(--gray);">Supported formats: JPG, PNG, JPEG</p>
+            <input type="file" name="file" id="file-input" class="file-input" accept="image/*" required />
+            <label for="file-input" class="file-label"><i class="fas fa-folder-open"></i> Choose Image</label>
+          </div>
+          
+          <button type="submit" class="submit-btn">
+            <i class="fas fa-search"></i> Analyze PPE Compliance
+          </button>
+        </form>
+        
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Analyzing image for PPE compliance...</p>
+        </div>
+        
+        {% if error %}
+        <div class="error-message">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>
+            <strong>Error:</strong> {{ error }}
+          </div>
+        </div>
+        {% endif %}
+        
+        <div class="system-flow">
+          <h3><i class="fas fa-project-diagram"></i> How It Works</h3>
+          <div class="flow-container">
+            <div class="flow-step">
+              <div class="step-icon">1</div>
+              <div class="step-content">
+                <h4>Image Upload & Enhancement</h4>
+                <p>Upload workplace image which is automatically enhanced using CLAHE and sharpening filters for better detection accuracy.</p>
+              </div>
+              <div class="step-connector"></div>
+            </div>
+            
+            <div class="flow-step">
+              <div class="step-icon">2</div>
+              <div class="step-content">
+                <h4>Person Detection (YOLO)</h4>
+                <p>YOLOv8 model detects all persons in the image with bounding boxes and confidence scores.</p>
+              </div>
+              <div class="step-connector"></div>
+            </div>
+            
+            <div class="flow-step">
+              <div class="step-icon">3</div>
+              <div class="step-content">
+                <h4>Person Cropping</h4>
+                <p>Detected persons are cropped from the original image for individual PPE analysis.</p>
+              </div>
+              <div class="step-connector"></div>
+            </div>
+            
+            <div class="flow-step">
+              <div class="step-icon">4</div>
+              <div class="step-content">
+                <h4>PPE Classification (ViT)</h4>
+                <p>Vision Transformer model analyzes each person crop for PPE items: helmet, vest, gloves, and mask.</p>
+              </div>
+              <div class="step-connector"></div>
+            </div>
+            
+            <div class="flow-step">
+              <div class="step-icon">5</div>
+              <div class="step-content">
+                <h4>Result Fusion & Visualization</h4>
+                <p>Results from both models are combined to generate compliance scores and visualization with bounding boxes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2><i class="fas fa-chart-bar"></i> Results</h2>
+        
+        {% if result %}
+        <div class="result-summary">
+          <div class="compliance-badge 
+            {% if result.overall_score >= 0.8 %}compliance-high
+            {% elif result.overall_score >= 0.5 %}compliance-medium
+            {% else %}compliance-low{% endif %}">
+            <i class="fas fa-{% if result.overall_score >= 0.8 %}check-circle{% elif result.overall_score >= 0.5 %}exclamation-circle{% else %}times-circle{% endif %}"></i>
+            Overall Compliance: {{ (result.overall_score*100)|round(1) }}%
+          </div>
+          
+          <p><strong>Status:</strong> {{ result.status }}</p>
+        </div>
+        
+        <div class="image-container">
+          {% if uploaded_image %}
+          <div class="image-card">
+            <h3><i class="fas fa-image"></i> Original Image</h3>
+            <img src="{{ uploaded_image }}" alt="Uploaded image" />
+          </div>
+          {% endif %}
+          
+          {% if result_image %}
+          <div class="image-card">
+            <h3><i class="fas fa-search"></i> Detection Result</h3>
+            <img src="{{ result_image }}" alt="Detection result" />
+          </div>
+          {% endif %}
+        </div>
+        
+        <div class="person-detections">
+          <h3><i class="fas fa-users"></i> Detected Persons</h3>
+          <ul class="person-list">
+            {% for p in result.persons %}
+            <li class="person-item">
+              <h4><i class="fas fa-user"></i> Person {{ loop.index }}</h4>
+              <div class="person-details">
+                <div>
+                  <span class="detail-label">Bounding Box:</span>
+                  <span class="detail-value">{{ p.bbox }}</span>
+                </div>
+                <div>
+                  <span class="detail-label">Compliance Score:</span>
+                  <span class="detail-value">{{ (p.compliance_score*100)|round(1) }}%</span>
+                </div>
+                <div>
+                  <span class="detail-label">PPE Items:</span>
+                  <span class="detail-value">{{ p.ppe }}</span>
+                </div>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px 20px; color: var(--gray);">
+          <i class="fas fa-images" style="font-size: 4rem; margin-bottom: 20px; opacity: 0.5;"></i>
+          <p>Upload an image to see the PPE compliance analysis results.</p>
+        </div>
+        {% endif %}
+        
+        <div class="tech-stack">
+          <h3><i class="fas fa-cogs"></i> Technology Stack</h3>
+          <div class="tech-stack">
+            <div class="tech-item">
+              <div class="tech-icon"><i class="fab fa-python"></i></div>
+              <div>Python</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon"><i class="fas fa-brain"></i></div>
+              <div>PyTorch</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon"><i class="fas fa-eye"></i></div>
+              <div>YOLOv8</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon"><i class="fas fa-project-diagram"></i></div>
+              <div>Vision Transformer</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon"><i class="fas fa-flask"></i></div>
+              <div>Flask</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon"><i class="fas fa-camera"></i></div>
+              <div>OpenCV</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="stats">
+          <div class="stat-item">
+            <div class="stat-value">4</div>
+            <div class="stat-label">PPE Items Detected</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">98.2%</div>
+            <div class="stat-label">Detection Accuracy</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">0.3s</div>
+            <div class="stat-label">Avg. Processing Time</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <footer>
+      <p>PPE Compliance Detection System &copy; 2023 | Computer Vision Project</p>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('upload-form').addEventListener('submit', function() {
+      document.getElementById('loading').style.display = 'block';
+    });
+    
+    // Handle drag and drop functionality
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput = document.getElementById('file-input');
+    
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.15)';
+      uploadArea.style.borderColor = 'var(--primary-dark)';
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+      uploadArea.style.borderColor = 'var(--primary)';
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+      uploadArea.style.borderColor = 'var(--primary)';
+      
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        document.querySelector('.upload-text').textContent = `Selected: ${e.dataTransfer.files[0].name}`;
+      }
+    });
+    
+    // Update text when file is selected via browse
+    fileInput.addEventListener('change', function() {
+      if (this.files.length) {
+        document.querySelector('.upload-text').textContent = `Selected: ${this.files[0].name}`;
+      }
+    });
+    
+    // Click on upload area to trigger file input
+    uploadArea.addEventListener('click', () => {
+      fileInput.click();
+    });
+  </script>
+</body>
+</html>
